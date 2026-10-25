@@ -32,3 +32,10 @@ export async function updateCategory(categoryId: string, payload: CategoryUpdate
 export async function deleteCategory(categoryId: string): Promise<void> {
   await apiClient.delete(API_ENDPOINTS.categories.detail(categoryId))
 }
+
+export async function restoreCategory(categoryId: string): Promise<CategoryResponse> {
+  const { data } = await apiClient.post<ApiSuccessResponse<CategoryResponse>>(
+    API_ENDPOINTS.categories.restore(categoryId),
+  )
+  return data.data
+}

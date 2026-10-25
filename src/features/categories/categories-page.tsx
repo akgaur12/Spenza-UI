@@ -11,9 +11,11 @@ import { CategorySkeleton } from '@/features/categories/components/category-skel
 import { DeleteCategoryDialog } from '@/features/categories/components/delete-category-dialog'
 import { EmptyCategories } from '@/features/categories/components/empty-categories'
 import { NoCategoriesFound } from '@/features/categories/components/no-categories-found'
+import { useRestoreCategoryMutation } from '@/features/categories/hooks/use-restore-category-mutation'
 import { useCategoriesWithStats } from '@/features/categories/hooks/use-categories-with-stats'
 import type { CategoryWithStats } from '@/features/categories/types'
 import { useDebounce } from '@/hooks/use-debounce'
+import { getErrorCode } from '@/lib/errors'
 
 const routeApi = getRouteApi('/_app/categories')
 
@@ -33,17 +35,24 @@ export function CategoriesPage() {
     setSearchResetKey((key) => key + 1)
   }
 
-  const query = useCategoriesWithStats({ search: debouncedSearch || undefined })
+  const restoreMutation = useRestoreCategoryMutation()
+  const query = useCategoriesWithStats({ search: debouncedSearch || undefined, status: 'all' })
 
   if (query.isPending) return <CategorySkeleton />
   if (query.isError) return <SectionError message="Unable to load categories." onRetry={query.refetch} />
 
   const defaultCategories = query.items.filter((category) => category.is_system)
-  const myCategories = query.items.filter((category) => !category.is_system)
-  const showDefault = filter !== 'my'
-  const showMy = filter !== 'default'
+  const myCategories = query.items.filter((category) => !category.is_system && category.is_active)
+  const archivedCategories = query.items.filter((category) => !category.is_active)
+  const showDefault = filter === 'all' || filter === 'default'
+  const showMy = filter === 'all' || filter === 'my'
+  const showArchived = filter === 'all' || filter === 'archived'
   const hasSearch = debouncedSearch.trim().length > 0
-  const totalVisible = (showDefault ? defaultCategories.length : 0) + (showMy ? myCategories.length : 0)
+  const totalVisible =
+    (showDefault ? defaultCategories.length : 0) +
+    (showMy ? myCategories.length : 0) +
+    (showArchived ? archivedCategories.length : 0)
+  const restoringId = restoreMutation.isPending ? restoreMutation.variables : null
 
   return (
     <div className="space-y-6">
@@ -79,6 +88,25 @@ export function CategoriesPage() {
               onEdit={setModalTarget}
               onDelete={setDeleteTarget}
               emptyContent={<EmptyCategories onCreate={() => setModalTarget('create')} />}
+            />
+          )}
+          {showArchived && (filter === 'archived' || archivedCategories.length > 0) && (
+            <CategorySection
+              title="Archived Categories"
+              description="Deleted categories that past expenses still use. Restore one to use it again."
+              categories={archivedCategories}
+              onEdit={setModalTarget}
+              onDelete={setDeleteTarget}
+              onRestore={(category) =>
+                restoreMutation.mutate(category.id, {
+                  // The name is taken now — open the rename dialog so the user can fix it and restore again.
+                  onError: (error) => {
+                    if (getErrorCode(error) === 'CATEGORY_ALREADY_EXISTS') setModalTarget(category)
+                  },
+                })
+              }
+              restoringId={restoringId}
+              emptyContent={<p className="text-sm text-muted-foreground">No archived categories.</p>}
             />
           )}
         </div>

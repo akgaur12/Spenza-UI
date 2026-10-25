@@ -3,14 +3,19 @@ export interface CategoryListItem {
   name: string
   icon: string | null
   is_system: boolean
+  /** False only for the user's own archived categories (returned with `status=archived|all`). */
+  is_active: boolean
 }
 
 export interface CategoryListResponse {
   items: CategoryListItem[]
 }
 
+export type CategoryListStatus = 'active' | 'archived' | 'all'
+
 export interface CategoryListParams {
   search?: string
+  status?: CategoryListStatus
 }
 
 export interface CategoryCreateRequest {

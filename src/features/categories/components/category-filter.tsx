@@ -1,11 +1,12 @@
 import { Button } from '@/components/ui/button'
 
-export type CategoryFilterValue = 'all' | 'default' | 'my'
+export type CategoryFilterValue = 'all' | 'default' | 'my' | 'archived'
 
 const FILTER_OPTIONS: { value: CategoryFilterValue; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'default', label: 'Default' },
   { value: 'my', label: 'My Categories' },
+  { value: 'archived', label: 'Archived' },
 ]
 
 interface CategoryFilterProps {

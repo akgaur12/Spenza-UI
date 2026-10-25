@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { LoadingButton } from '@/components/common/loading-button'
@@ -28,6 +28,9 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
   const createMutation = useCreateAdminCategoryMutation()
   const updateMutation = useUpdateAdminCategoryMutation()
   const isSubmitting = createMutation.isPending || updateMutation.isPending
+  // The `category` prop is a snapshot taken when the dialog opened and never refreshes, so the switch
+  // keeps its own state and is saved together with the rest of the form.
+  const [isActive, setIsActive] = useState(true)
 
   const form = useForm<AdminCategoryFormValues>({
     resolver: zodResolver(adminCategoryFormSchema),
@@ -35,7 +38,10 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
   })
 
   useEffect(() => {
-    if (open) form.reset({ name: category?.name ?? '', icon: category?.icon ?? '' })
+    if (open) {
+      form.reset({ name: category?.name ?? '', icon: category?.icon ?? '' })
+      setIsActive(category?.is_active ?? true)
+    }
   }, [open, category, form])
 
   async function onSubmit(values: AdminCategoryFormValues) {
@@ -45,7 +51,10 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
         await createMutation.mutateAsync(payload)
         toast.success('Category created')
       } else if (category) {
-        await updateMutation.mutateAsync({ categoryId: category.id, payload })
+        await updateMutation.mutateAsync({
+          categoryId: category.id,
+          payload: isActive === category.is_active ? payload : { ...payload, is_active: isActive },
+        })
         toast.success('Category updated')
       }
       onOpenChange(false)
@@ -54,11 +63,6 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
         form.setError('name', { message: 'A category with this name already exists.' })
       }
     }
-  }
-
-  function handleActiveToggle(checked: boolean) {
-    if (!category) return
-    updateMutation.mutate({ categoryId: category.id, payload: { is_active: checked } })
   }
 
   return (
@@ -100,13 +104,13 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
 
             {mode === 'edit' && category && (
               <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
-                <Label htmlFor="category-active">Active</Label>
-                <Switch
-                  id="category-active"
-                  checked={category.is_active}
-                  disabled={updateMutation.isPending}
-                  onCheckedChange={handleActiveToggle}
-                />
+                <div>
+                  <Label htmlFor="category-active">Active</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {isActive ? 'Available to every user.' : 'Hidden from new expenses for every user.'}
+                  </p>
+                </div>
+                <Switch id="category-active" checked={isActive} disabled={isSubmitting} onCheckedChange={setIsActive} />
               </div>
             )}
 

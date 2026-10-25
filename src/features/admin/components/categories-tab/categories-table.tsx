@@ -1,9 +1,11 @@
-import { Edit, Trash2 } from 'lucide-react'
+import { Edit, RotateCcw, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { CategoryIcon } from '@/features/categories/components/category-icon'
 import type { SystemCategoryResponse } from '@/features/admin/types'
+import { useUpdateAdminCategoryMutation } from '@/features/admin/hooks/use-admin-category-mutations'
 import { formatExpenseTableDate } from '@/lib/format'
 
 interface CategoriesTableProps {
@@ -13,6 +15,9 @@ interface CategoriesTableProps {
 }
 
 export function CategoriesTable({ categories, onEdit, onDelete }: CategoriesTableProps) {
+  const updateMutation = useUpdateAdminCategoryMutation()
+  const reactivatingId = updateMutation.isPending ? updateMutation.variables?.categoryId : null
+
   return (
     <Table>
       <TableHeader>
@@ -44,10 +49,29 @@ export function CategoriesTable({ categories, onEdit, onDelete }: CategoriesTabl
                   <Edit className="size-4" />
                   <span className="sr-only">Edit</span>
                 </Button>
-                <Button variant="ghost" size="icon" className="size-8" onClick={() => onDelete(category)}>
-                  <Trash2 className="size-4 text-destructive" />
-                  <span className="sr-only">Deactivate</span>
-                </Button>
+                {category.is_active ? (
+                  <Button variant="ghost" size="icon" className="size-8" onClick={() => onDelete(category)}>
+                    <Trash2 className="size-4 text-destructive" />
+                    <span className="sr-only">Deactivate</span>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    disabled={reactivatingId === category.id}
+                    title="Reactivate"
+                    onClick={() =>
+                      updateMutation.mutate(
+                        { categoryId: category.id, payload: { is_active: true } },
+                        { onSuccess: () => toast.success('Category reactivated') },
+                      )
+                    }
+                  >
+                    <RotateCcw className="size-4" />
+                    <span className="sr-only">Reactivate</span>
+                  </Button>
+                )}
               </div>
             </TableCell>
           </TableRow>

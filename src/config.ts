@@ -73,6 +73,7 @@ export const API_ENDPOINTS = {
   categories: {
     list: '/api/v1/categories',
     detail: (categoryId: string) => `/api/v1/categories/${categoryId}`,
+    restore: (categoryId: string) => `/api/v1/categories/${categoryId}/restore`,
   },
   expenses: {
     list: '/api/v1/expenses',
