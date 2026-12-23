@@ -1,6 +1,8 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
+import { MessageTable } from './message-table'
+
 interface MessageRendererProps {
   content: string
 }
@@ -23,20 +25,14 @@ export function MessageRenderer({ content }: MessageRendererProps) {
               {children}
             </pre>
           ),
-          table: ({ children, ...props }) => (
-            <div className="overflow-x-auto">
-              <table className="border-collapse text-sm" {...props}>
-                {children}
-              </table>
-            </div>
-          ),
+          table: ({ node, children }) => <MessageTable node={node as never}>{children}</MessageTable>,
           th: ({ children, ...props }) => (
-            <th className="border border-border bg-muted px-2 py-1 text-left font-medium" {...props}>
+            <th className="border-b border-border bg-muted/60 px-3 py-2 text-left text-xs font-semibold uppercase text-muted-foreground" {...props}>
               {children}
             </th>
           ),
           td: ({ children, ...props }) => (
-            <td className="border border-border px-2 py-1" {...props}>
+            <td className="border-b border-border px-3 py-2" {...props}>
               {children}
             </td>
           ),
