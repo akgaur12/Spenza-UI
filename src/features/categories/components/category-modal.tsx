@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { CategoryEmojiPicker } from '@/features/categories/components/category-emoji-picker'
 import { useCreateCategoryMutation } from '@/features/categories/hooks/use-create-category-mutation'
 import { useUpdateCategoryMutation } from '@/features/categories/hooks/use-update-category-mutation'
 import { categoryFormSchema, type CategoryFormValues } from '@/features/categories/schemas/category.schema'
@@ -27,20 +28,20 @@ export function CategoryModal({ open, onOpenChange, category }: CategoryModalPro
 
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
-    defaultValues: { name: category?.name ?? '' },
+    defaultValues: { name: category?.name ?? '', icon: category?.icon ?? null },
   })
 
   useEffect(() => {
-    if (open) form.reset({ name: category?.name ?? '' })
+    if (open) form.reset({ name: category?.name ?? '', icon: category?.icon ?? null })
   }, [open, category, form])
 
   async function onSubmit(values: CategoryFormValues) {
     try {
       if (mode === 'create') {
-        await createMutation.mutateAsync({ name: values.name })
+        await createMutation.mutateAsync({ name: values.name, icon: values.icon || null })
         toast.success('Category created')
       } else if (category) {
-        await updateMutation.mutateAsync({ categoryId: category.id, payload: { name: values.name } })
+        await updateMutation.mutateAsync({ categoryId: category.id, payload: { name: values.name, icon: values.icon || null } })
         toast.success('Category updated')
       }
       onOpenChange(false)
@@ -60,19 +61,31 @@ export function CategoryModal({ open, onOpenChange, category }: CategoryModalPro
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Category Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. Gym, Pets, Gaming" autoFocus {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex items-start gap-2">
+              <FormField
+                control={form.control}
+                name="icon"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Icon</FormLabel>
+                    <CategoryEmojiPicker value={field.value} onChange={field.onChange} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem className="min-w-0 flex-1">
+                    <FormLabel>Category Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Gym, Pets, Gaming" autoFocus {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
