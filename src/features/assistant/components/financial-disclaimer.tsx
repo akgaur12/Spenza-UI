@@ -1,6 +1,6 @@
 export function FinancialDisclaimer() {
   return (
-    <p className="px-1 text-center text-xs text-muted-foreground">
+    <p className="hidden px-1 text-center text-xs text-muted-foreground sm:block">
       Spenza AI provides insights based on your expense data. It does not provide professional financial advice.
     </p>
   )

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { PageHeader } from '@/components/layout/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ChatList } from '@/features/assistant/components/chat-list'
 import { useCreateChat } from '@/features/assistant/hooks/use-chat-mutations'
 
@@ -28,17 +29,8 @@ export function ChatSidebar({ activeChatId, onSelectChat }: ChatSidebarProps) {
         <p className="text-sm font-semibold md:hidden">Chats</p>
         <PageHeader />
       </div>
-      <div className="flex flex-col gap-2 p-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleNewChat}
-          disabled={createChat.isPending}
-          className="justify-start gap-2 border-sidebar-border bg-transparent hover:bg-accent"
-        >
-          <Plus className="size-4" /> New Chat
-        </Button>
-        <div className="relative">
+      <div className="flex items-center gap-2 p-3">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
@@ -48,6 +40,22 @@ export function ChatSidebar({ activeChatId, onSelectChat }: ChatSidebarProps) {
             className="border-sidebar-border bg-transparent pl-8"
           />
         </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handleNewChat}
+              disabled={createChat.isPending}
+              aria-label="New chat"
+              className="shrink-0 border-sidebar-border bg-transparent hover:bg-accent"
+            >
+              <Plus className="size-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>New chat</TooltipContent>
+        </Tooltip>
       </div>
       <div className="mx-3 border-t border-sidebar-border" />
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">

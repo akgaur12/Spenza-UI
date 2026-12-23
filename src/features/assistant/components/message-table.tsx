@@ -17,6 +17,8 @@ import {
 } from 'recharts'
 import { Check } from 'lucide-react'
 
+import { useMediaQuery } from '@/hooks/use-media-query'
+
 type View = 'table' | 'bar' | 'line' | 'pie'
 
 interface HastNode {
@@ -49,6 +51,7 @@ const legendProps = {
   iconSize: 8,
   wrapperStyle: { fontSize: 12, color: 'var(--muted-foreground)' },
 }
+const compactNumber = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 })
 const axisTick = { fontSize: 11, fill: 'var(--muted-foreground)' }
 
 const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)']
@@ -86,13 +89,13 @@ function looksLikeTime(label: string): boolean {
   return TIME_PATTERNS.some((re) => re.test(s))
 }
 
-
 interface MessageTableProps {
   node?: HastNode
   children: ReactNode
 }
 
 export function MessageTable({ node, children }: MessageTableProps) {
+  const isMobile = useMediaQuery('(max-width: 639px)')
   const [view, setView] = useState<View>('table')
   const [copied, setCopied] = useState(false)
   const [hiddenSlices, setHiddenSlices] = useState<string[]>([])
@@ -118,6 +121,31 @@ export function MessageTable({ node, children }: MessageTableProps) {
     () => rows.map((r) => Object.fromEntries([['label', r[0] ?? ''], ...numericCols.map((i) => [headers[i], toNumber(r[i]) ?? 0])])),
     [rows, headers, numericCols],
   )
+
+  // On narrow screens: angle the month labels so none collide, shorten Y ticks (100K), and reclaim the left gutter.
+  // Daily data (31 labels like "Jan 1"…"Jan 31") can't all fit: let recharts thin the ticks, and when every label shares the same
+  // month show just the day number. The tooltip still shows the full label.
+  const manyRows = rows.length > 12
+  const monthDay = rows.map((r) => /^([A-Za-z]{3,9})\.?\s+(\d{1,2})$/.exec((r[0] ?? '').trim()))
+  const sameMonth = manyRows && monthDay.every((m) => m && m[1].toLowerCase() === monthDay[0]?.[1].toLowerCase())
+  const xAxisProps = {
+    dataKey: 'label',
+    tick: axisTick,
+    tickLine: false,
+    axisLine: { stroke: 'var(--border)' },
+    interval: manyRows ? ('equidistantPreserveStart' as const) : 0,
+    minTickGap: isMobile ? 12 : 16,
+    ...(sameMonth ? { tickFormatter: (v: string) => /(\d{1,2})$/.exec(v)?.[1] ?? v } : {}),
+    ...(isMobile && !sameMonth ? { angle: -45, textAnchor: 'end' as const, height: 44 } : {}),
+  }
+  const yAxisProps = {
+    tick: axisTick,
+    tickLine: false,
+    axisLine: false,
+    width: isMobile ? 34 : 48,
+    tickFormatter: (v: number) => compactNumber.format(v),
+  }
+  const chartMargin = isMobile ? { top: 8, right: 8, left: 0, bottom: 0 } : { top: 8, right: 16, left: 0, bottom: 0 }
 
   const toggleSeries = (key: string) =>
     setHidden((h) => {
@@ -152,7 +180,6 @@ export function MessageTable({ node, children }: MessageTableProps) {
       /* clipboard unavailable */
     }
   }
-
 
   const isTimeSeries = chartable && rows.length > 1 && rows.every((r) => looksLikeTime(r[0] ?? ''))
   const tabs: View[] = chartable ? ['table', 'bar', ...(isTimeSeries ? (['line'] as const) : []), 'pie'] : ['table']
@@ -192,12 +219,12 @@ export function MessageTable({ node, children }: MessageTableProps) {
       )}
 
       {view === 'bar' && chartable && (
-        <div className="h-64 p-3">
+        <div className="h-64 px-1 py-3 sm:px-3">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data}>
+            <BarChart data={data} margin={chartMargin} barCategoryGap={isMobile ? '15%' : '20%'}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="label" tick={axisTick} interval={0} tickLine={false} axisLine={{ stroke: 'var(--border)' }} />
-              <YAxis tick={axisTick} tickLine={false} axisLine={false} />
+              <XAxis {...xAxisProps} />
+              <YAxis {...yAxisProps} />
               <Tooltip {...tooltipProps} />
               {numericCols.length > 1 && (
                 <Legend
@@ -227,12 +254,12 @@ export function MessageTable({ node, children }: MessageTableProps) {
       )}
 
       {view === 'line' && chartable && (
-        <div className="h-64 p-3">
+        <div className="h-64 px-1 py-3 sm:px-3">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
+            <LineChart data={data} margin={chartMargin}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="label" tick={axisTick} interval={0} tickLine={false} axisLine={{ stroke: 'var(--border)' }} />
-              <YAxis tick={axisTick} tickLine={false} axisLine={false} />
+              <XAxis {...xAxisProps} />
+              <YAxis {...yAxisProps} />
               <Tooltip {...tooltipProps} cursor={{ stroke: 'var(--muted-foreground)', strokeOpacity: 0.4 }} />
               {numericCols.length > 1 && (
                 <Legend
@@ -265,7 +292,7 @@ export function MessageTable({ node, children }: MessageTableProps) {
       )}
 
       {view === 'pie' && chartable && (
-        <div className="h-64 p-3">
+        <div className="h-64 px-1 py-3 sm:px-3">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={pieData} dataKey="value" nameKey="label" innerRadius="45%" outerRadius="80%">
