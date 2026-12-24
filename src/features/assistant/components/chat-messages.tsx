@@ -100,7 +100,7 @@ export function ChatMessages({ chatId, onSelectPrompt, compactEmptyState }: Chat
             const content = isActiveLiveMessage && !message.content && streaming.state.streamingContent ? streaming.state.streamingContent : message.content
 
             return message.role === 'assistant' ? (
-              <AssistantMessage key={message.id} content={content} />
+              <AssistantMessage key={message.id} content={content} actions={message.actions} chatId={chatId} />
             ) : message.role === 'user' ? (
               <UserMessage key={message.id} content={message.content} isPending={message.isPending} />
             ) : null
@@ -112,6 +112,8 @@ export function ChatMessages({ chatId, onSelectPrompt, compactEmptyState }: Chat
                 content={streaming.state.streamingContent}
                 toolLog={streaming.state.toolLog}
                 isStreaming={streaming.state.isStreaming}
+                actions={streaming.state.proposedActions}
+                chatId={chatId}
               />
               {streaming.state.wasCancelled && <p className="pl-8 text-xs text-muted-foreground">Generation stopped.</p>}
             </div>

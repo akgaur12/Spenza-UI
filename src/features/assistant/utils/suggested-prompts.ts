@@ -7,5 +7,8 @@ export const SUGGESTED_PROMPTS = [
   'Which expenses were unusually large for their category?',
   'Which categories increased the most?',
   'What were my largest expenses?',
+  'Add ₹250 for lunch today',
+  'Add a monthly Netflix subscription of ₹649',
+  'Create a category called Gym with a 🏋️ icon',
   'How much do my recurring expenses cost me?',
 ]

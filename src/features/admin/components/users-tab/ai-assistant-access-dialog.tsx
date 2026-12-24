@@ -46,11 +46,13 @@ export function AiAssistantAccessDialog({ user, onOpenChange }: AiAssistantAcces
   const { data, isLoading } = useUserAiAssistantPermission(user?.id ?? null)
   const updateMutation = useUpdateAiAssistantPermissionMutation()
   const [enabled, setEnabled] = useState(false)
+  const [canModifyExpenses, setCanModifyExpenses] = useState(false)
   const [limits, setLimits] = useState<LimitFieldState>(EMPTY_LIMITS)
 
   useEffect(() => {
     if (data) {
       setEnabled(data.enabled)
+      setCanModifyExpenses(data.can_modify_expenses)
       setLimits({
         maxMessagesPerMinute: toFieldValue(data.max_messages_per_minute),
         maxMessagesPerDay: toFieldValue(data.max_messages_per_day),
@@ -60,6 +62,7 @@ export function AiAssistantAccessDialog({ user, onOpenChange }: AiAssistantAcces
       })
     } else if (!user) {
       setEnabled(false)
+      setCanModifyExpenses(false)
       setLimits(EMPTY_LIMITS)
     }
   }, [data, user])
@@ -75,6 +78,7 @@ export function AiAssistantAccessDialog({ user, onOpenChange }: AiAssistantAcces
         userId: user.id,
         payload: {
           enabled,
+          can_modify_expenses: canModifyExpenses,
           max_messages_per_minute: toPayloadValue(limits.maxMessagesPerMinute),
           max_messages_per_day: toPayloadValue(limits.maxMessagesPerDay),
           max_messages_per_month: toPayloadValue(limits.maxMessagesPerMonth),
@@ -111,6 +115,16 @@ export function AiAssistantAccessDialog({ user, onOpenChange }: AiAssistantAcces
                 <p className="text-xs text-muted-foreground">Off by default — no access until granted here.</p>
               </div>
               <Switch checked={enabled} onCheckedChange={setEnabled} />
+            </div>
+
+            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div>
+                <p className="text-sm font-medium text-foreground">Can add &amp; edit expenses</p>
+                <p className="text-xs text-muted-foreground">
+                  The assistant proposes changes; the user must confirm each one. Deleting is never allowed.
+                </p>
+              </div>
+              <Switch checked={canModifyExpenses} onCheckedChange={setCanModifyExpenses} disabled={!enabled} />
             </div>
 
             {data && (

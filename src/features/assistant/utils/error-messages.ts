@@ -6,6 +6,11 @@ const ASSISTANT_ERROR_MESSAGES: Record<string, string> = {
   AI_CHAT_MONTHLY_LIMIT_EXCEEDED: "You've reached your monthly message limit.",
   AI_CHAT_DAILY_CHAT_LIMIT_EXCEEDED: "You've reached your daily limit for starting new chats. Try again tomorrow.",
   AI_CHAT_MONTHLY_CHAT_LIMIT_EXCEEDED: "You've reached your monthly limit for starting new chats.",
+  AI_EXPENSE_MODIFICATION_DISABLED: "Adding or editing expenses through Spenza AI isn't enabled for your account.",
+  AI_ACTION_NOT_FOUND: 'That suggestion no longer exists.',
+  AI_ACTION_NOT_PENDING: 'This suggestion was already handled.',
+  AI_ACTION_EXPIRED: 'This suggestion expired. Ask the assistant again.',
+  AI_ACTION_FAILED: 'This suggestion could not be applied. Ask the assistant again.',
 }
 
 export function describeAssistantErrorCode(errorCode: string | null | undefined): string | null {

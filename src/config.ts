@@ -123,6 +123,12 @@ export const API_ENDPOINTS = {
     messages: (chatId: string) => `/api/v1/chats/${chatId}/messages`,
     cancelMessage: (chatId: string, messageId: string) => `/api/v1/chats/${chatId}/messages/${messageId}/cancel`,
   },
+  /** Expense add/edit proposals made by the assistant — nothing is written until the user confirms. */
+  assistantActions: {
+    detail: (actionId: string) => `/api/v1/ai-assistant/actions/${actionId}`,
+    confirm: (actionId: string) => `/api/v1/ai-assistant/actions/${actionId}/confirm`,
+    cancel: (actionId: string) => `/api/v1/ai-assistant/actions/${actionId}/cancel`,
+  },
 } as const
 
 /** External links and contact addresses used across the site (footer, legal pages, etc). */

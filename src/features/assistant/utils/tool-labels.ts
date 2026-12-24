@@ -16,6 +16,12 @@ export const TOOL_LABELS: Record<string, string> = {
   get_upcoming_recurring_expenses: 'Checking upcoming recurring expenses',
   get_weekly_spending: 'Analyzing weekly spending',
   get_yearly_spending: 'Analyzing yearly spending',
+  propose_create_expense: 'Preparing your new expense',
+  propose_update_expense: 'Preparing your expense change',
+  propose_create_recurring_expense: 'Preparing your recurring expense',
+  propose_update_recurring_expense: 'Preparing your recurring expense change',
+  propose_create_category: 'Preparing your new category',
+  propose_update_category: 'Preparing your category change',
 }
 
 const DONE_LABELS: Record<string, string> = {
@@ -35,6 +41,12 @@ const DONE_LABELS: Record<string, string> = {
   get_upcoming_recurring_expenses: 'Upcoming recurring expenses checked',
   get_weekly_spending: 'Weekly spending analysis complete',
   get_yearly_spending: 'Yearly spending analysis complete',
+  propose_create_expense: 'Expense ready for review',
+  propose_update_expense: 'Change ready for review',
+  propose_create_recurring_expense: 'Recurring expense ready for review',
+  propose_update_recurring_expense: 'Change ready for review',
+  propose_create_category: 'Category ready for review',
+  propose_update_category: 'Change ready for review',
 }
 
 export function toolStartedLabel(tool: string): string {
@@ -42,6 +54,6 @@ export function toolStartedLabel(tool: string): string {
 }
 
 export function toolDoneLabel(tool: string, status: 'ok' | 'error'): string {
-  if (status === 'error') return 'Could not complete that lookup'
+  if (status === 'error') return tool.startsWith('propose_') ? 'Could not prepare that change' : 'Could not complete that lookup'
   return DONE_LABELS[tool] ?? 'Done'
 }

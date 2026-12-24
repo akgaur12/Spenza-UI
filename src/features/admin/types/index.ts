@@ -58,6 +58,7 @@ export interface RevokedSessionsResponse {
 /** Admin-facing view: every configured limit plus the user's current usage. */
 export interface AIAssistantPermissionResponse {
   enabled: boolean
+  can_modify_expenses: boolean
   max_messages_per_minute: number | null
   max_messages_per_day: number | null
   max_messages_per_month: number | null
@@ -72,6 +73,7 @@ export interface AIAssistantPermissionResponse {
 /** PATCH semantics — omit a field to leave it untouched, send explicit `null` to make that limit unlimited. */
 export interface AIAssistantPermissionUpdate {
   enabled?: boolean
+  can_modify_expenses?: boolean
   max_messages_per_minute?: number | null
   max_messages_per_day?: number | null
   max_messages_per_month?: number | null

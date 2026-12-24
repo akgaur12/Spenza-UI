@@ -27,6 +27,7 @@ function initialState(): ChatStreamState {
     activeMessageId: null,
     streamingContent: '',
     toolLog: [],
+    proposedActions: [],
     error: null,
     wasCancelled: false,
     lastMessageText: null,
@@ -190,6 +191,29 @@ export function useChatStreaming() {
                       ? { ...entry, status: event.data.status }
                       : entry,
                   ),
+                }))
+                break
+              case 'action_proposed':
+                setState((current) => ({
+                  ...current,
+                  proposedActions: [
+                    ...current.proposedActions,
+                    {
+                      action_id: event.data.action_id,
+                      action_type: event.data.action_type,
+                      status: 'pending',
+                      summary: event.data.summary,
+                      previous: event.data.previous ?? null,
+                      expense_id: event.data.expense_id,
+                      recurring_expense_id: event.data.recurring_expense_id ?? null,
+                      category_id: event.data.category_id ?? null,
+                      chat_id: chatId,
+                      message_id: null,
+                      created_at: new Date().toISOString(),
+                      expires_at: event.data.expires_at,
+                      resolved_at: null,
+                    },
+                  ],
                 }))
                 break
               case 'message_delta':

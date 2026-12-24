@@ -5,6 +5,7 @@ import type {
   ChatListParams,
   ChatListResponse,
   ChatMessageListResponse,
+  ActionResult,
 } from '@/features/assistant/types/chat.types'
 import { apiClient } from '@/services/api-client'
 import type { ApiSuccessResponse } from '@/types/api'
@@ -46,4 +47,19 @@ export async function getMessages(
 
 export async function cancelMessage(chatId: string, messageId: string): Promise<void> {
   await apiClient.post(API_ENDPOINTS.chats.cancelMessage(chatId, messageId))
+}
+
+export async function getAction(actionId: string): Promise<ActionResult> {
+  const { data } = await apiClient.get<ApiSuccessResponse<ActionResult>>(API_ENDPOINTS.assistantActions.detail(actionId))
+  return data.data
+}
+
+export async function confirmAction(actionId: string): Promise<ActionResult> {
+  const { data } = await apiClient.post<ApiSuccessResponse<ActionResult>>(API_ENDPOINTS.assistantActions.confirm(actionId))
+  return data.data
+}
+
+export async function cancelAction(actionId: string): Promise<ActionResult> {
+  const { data } = await apiClient.post<ApiSuccessResponse<ActionResult>>(API_ENDPOINTS.assistantActions.cancel(actionId))
+  return data.data
 }

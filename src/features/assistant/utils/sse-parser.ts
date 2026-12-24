@@ -5,6 +5,7 @@ const VALID_EVENT_NAMES = new Set<SSEEvent['event']>([
   'message_started',
   'tool_started',
   'tool_result',
+  'action_proposed',
   'message_delta',
   'message_completed',
   'run_completed',
