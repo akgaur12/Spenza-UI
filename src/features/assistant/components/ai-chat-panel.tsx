@@ -25,6 +25,11 @@ export function AIChatPanel() {
     setDrawerOpen(false)
   }
 
+  function handleNewChat() {
+    setActiveChatId(null)
+    setDrawerOpen(false)
+  }
+
   return (
     <div
       role="dialog"
@@ -54,7 +59,7 @@ export function AIChatPanel() {
       <Sheet open={isDrawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent side="left" className="w-72 p-0">
           <SheetTitle className="sr-only">Conversations</SheetTitle>
-          <ChatSidebar activeChatId={activeChatId} onSelectChat={handleSelectChat} />
+          <ChatSidebar activeChatId={activeChatId} onSelectChat={handleSelectChat} onNewChat={handleNewChat} />
         </SheetContent>
       </Sheet>
     </div>

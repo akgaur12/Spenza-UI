@@ -5,22 +5,17 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ChatList } from '@/features/assistant/components/chat-list'
-import { useCreateChat } from '@/features/assistant/hooks/use-chat-mutations'
 
 interface ChatSidebarProps {
   activeChatId: string | null
   onSelectChat: (chatId: string) => void
+  /** Opens the blank new-chat screen. The chat itself is only created when the first message is sent. */
+  onNewChat: () => void
 }
 
 /** Column 2 of the full assistant layout — chat history only. Column 1 (AssistantNavRail) holds the Spenza app nav. */
-export function ChatSidebar({ activeChatId, onSelectChat }: ChatSidebarProps) {
+export function ChatSidebar({ activeChatId, onSelectChat, onNewChat }: ChatSidebarProps) {
   const [search, setSearch] = useState('')
-  const createChat = useCreateChat()
-
-  function handleNewChat() {
-    if (createChat.isPending) return
-    createChat.mutate({}, { onSuccess: (chat) => onSelectChat(chat.id) })
-  }
 
   return (
     <div className="flex h-full w-full flex-col bg-sidebar text-sidebar-foreground">
@@ -46,8 +41,8 @@ export function ChatSidebar({ activeChatId, onSelectChat }: ChatSidebarProps) {
               type="button"
               variant="outline"
               size="icon"
-              onClick={handleNewChat}
-              disabled={createChat.isPending}
+              onClick={onNewChat}
+              disabled={!activeChatId}
               aria-label="New chat"
               className="shrink-0 border-sidebar-border bg-transparent hover:bg-accent"
             >

@@ -14,10 +14,13 @@ const GENERIC_STREAM_ERROR = 'Something went wrong while generating the response
 /**
  * The backend generates a chat's title asynchronously (a background LLM call) after the
  * first run completes, so the immediate post-run refetch below often still sees the old
- * placeholder title. Poll a few times over ~10s and resync every cached view once the
+ * placeholder title. Poll a few times over ~27s and resync every cached view once the
  * title actually changes, instead of leaving it stale until the user reloads the page.
  */
-const TITLE_POLL_DELAYS_MS = [1500, 2500, 4000, 4000]
+const TITLE_POLL_DELAYS_MS = [1500, 2500, 4000, 5000, 6000, 8000]
+
+/** The placeholder title the backend gives every chat until the first run finishes — it only generates a title while this is still in place. */
+const DEFAULT_CHAT_TITLE = 'New Chat'
 
 function initialState(): ChatStreamState {
   return {
@@ -126,7 +129,8 @@ export function useChatStreaming() {
       queryClient.invalidateQueries({ queryKey: assistantKeys.messagesMeta(chatId) })
       queryClient.invalidateQueries({ queryKey: assistantKeys.chats() })
       queryClient.invalidateQueries({ queryKey: assistantKeys.chat(chatId) })
-      if (titleBeforeSend !== undefined) void pollForTitleUpdate(chatId, titleBeforeSend)
+      // Only a chat still on the placeholder gets an auto-generated title; renamed/titled chats never change.
+      if (titleBeforeSend === DEFAULT_CHAT_TITLE) void pollForTitleUpdate(chatId, titleBeforeSend)
     },
     [queryClient, pollForTitleUpdate],
   )
@@ -139,7 +143,8 @@ export function useChatStreaming() {
       const controller = new AbortController()
       abortRef.current = controller
 
-      const titleBeforeSend = queryClient.getQueryData<Chat>(assistantKeys.chat(chatId))?.title
+      // A chat created by this very send isn't in the cache yet — it still has the placeholder title.
+      const titleBeforeSend = queryClient.getQueryData<Chat>(assistantKeys.chat(chatId))?.title ?? DEFAULT_CHAT_TITLE
 
       setState({ ...initialState(), isStreaming: true, activeChatId: chatId, lastMessageText: trimmed })
       const optimisticMessageId = insertOptimisticUserMessage(chatId, trimmed)

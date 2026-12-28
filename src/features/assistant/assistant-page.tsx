@@ -58,6 +58,12 @@ export function AssistantPage() {
     setDrawerOpen(false)
   }
 
+  function handleNewChat() {
+    setActiveChatId(null)
+    void navigate({ search: {}, replace: true })
+    setDrawerOpen(false)
+  }
+
   const isStreamingHere = streaming.state.isStreaming && streaming.state.activeChatId === activeChatId
 
   if (!user?.ai_assistant.enabled) {
@@ -83,7 +89,7 @@ export function AssistantPage() {
         <>
           <AssistantNavRail />
           <div className="w-64 shrink-0 border-r border-sidebar-border">
-            <ChatSidebar activeChatId={activeChatId} onSelectChat={handleSelectChat} />
+            <ChatSidebar activeChatId={activeChatId} onSelectChat={handleSelectChat} onNewChat={handleNewChat} />
           </div>
         </>
       ) : (
@@ -93,7 +99,7 @@ export function AssistantPage() {
             <div className="flex h-full">
               <AssistantNavRail />
               <div className="min-w-0 flex-1">
-                <ChatSidebar activeChatId={activeChatId} onSelectChat={handleSelectChat} />
+                <ChatSidebar activeChatId={activeChatId} onSelectChat={handleSelectChat} onNewChat={handleNewChat} />
               </div>
             </div>
           </SheetContent>
