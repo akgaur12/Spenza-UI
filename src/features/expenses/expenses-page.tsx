@@ -25,7 +25,7 @@ export function ExpensesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-16 z-20 space-y-4 bg-background pb-4">
+      <div className="sticky top-16 z-20 -mt-6 space-y-4 bg-background pt-6 pb-4">
         <ExpenseHeader onAddExpense={openAddExpenseModal} />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

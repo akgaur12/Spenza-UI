@@ -56,17 +56,19 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">Categories</h1>
-        <Button onClick={() => setModalTarget('create')}>
-          <Plus />
-          Create Category
-        </Button>
-      </div>
+      <div className="sticky top-16 z-20 -mt-6 space-y-4 bg-background pt-6 pb-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight">Categories</h1>
+          <Button onClick={() => setModalTarget('create')}>
+            <Plus />
+            Create Category
+          </Button>
+        </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <CategorySearch key={searchResetKey} value={search} onChange={setSearch} />
-        <CategoryFilter value={filter} onChange={setFilter} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CategorySearch key={searchResetKey} value={search} onChange={setSearch} />
+          <CategoryFilter value={filter} onChange={setFilter} />
+        </div>
       </div>
 
       {hasSearch && totalVisible === 0 ? (

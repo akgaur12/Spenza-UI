@@ -29,7 +29,7 @@ function withMonthShading(expenses: Expense[]): { expense: Expense; shaded: bool
 }
 
 export function ExpenseTable({ expenses, onEdit, onDelete }: ExpenseTableProps) {
-  const stickyHead = 'sticky top-[168px] z-10 bg-background'
+  const stickyHead = 'sticky top-[192px] z-10 bg-background'
   const rows = withMonthShading(expenses)
 
   return (
